@@ -1,74 +1,32 @@
 # Paperform Studio
 
-[![CI](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+**先校对，再把纸质表单变成 Excel。** 自定义字段，逐项检查可疑答案，导出 Excel、CSV 或 JSON。内置样张无需 API Key 就能体验完整流程。
 
-> **一张纸质表单，30 秒变成可信的 Excel。**
->
-> 本地优先的纸质表单识别工作台：照片 → 字段定义 → 低置信度校对 → JSON / CSV / Excel。
->
-> Paper in. Structured data out. A local-first paper-form studio: photos → field schema → uncertainty review → JSON, CSV, or Excel.
+[English](README.md) · [快速开始](#快速开始) · [![CI](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-![Paperform Studio demo](assets/demo.gif)
-
-## 为什么值得下载
-
-- A concrete paper-to-data workflow, not a mock dashboard.
-- Mock mode runs the complete experience without an API key.
-- Low-confidence answers are highlighted and editable.
-- Exports are ready for pipelines, spreadsheets, and Excel workflows.
-- Images and API keys stay in the current browser session.
+![加载合成样张、校对答案并导出记录](assets/demo.gif)
 
 ## 快速开始
 
+准备 Node.js 20+ 和 npm 10+，执行后打开 Vite 打印的地址。
+
 ```bash
-npm install
+git clone https://github.com/qiaoxun08/paperform-studio.git
+cd paperform-studio
+npm ci
 npm run dev
 ```
 
-## 工作方式
+## 导出第一份结果
 
-1. Load a synthetic form or upload your own photos.
-2. Define text, single-choice, multi-choice, number, and date fields.
-3. Recognize with the built-in mock provider or an OpenAI-compatible vision model.
-4. Review and correct low-confidence values.
-5. Export JSON, CSV, or `.xlsx`.
+点「使用合成样张」，保留 Mock 模式，点「开始识别」。把 `A-17` 改成另一个编号再导出 Excel，打开 `Extracted` 工作表，检查新编号和记录原始置信度的 `_confidence` 列。
 
-## 项目内容
+- **模拟体验**按字段 ID 返回预设答案，全程在本机运行，不做图片文字识别。识别前新增一个必填字段，就能看到待校对标记。
+- **真实识别**会将字段定义、所选图片和填入的 API Key 发给你配置的 OpenAI 兼容视觉服务。请选择可信服务，先用无敏感信息的样张测试。应用不会把图片或密钥写入 localStorage。
+- **导出规则**为每次识别生成一条记录，即使选择了多张图片也是如此。JSON 保留字段定义和结果，CSV 与 Excel 用字段名称做列名，请避免重名。
 
-| Area | What you get |
-|---|---|
-| Input | Multi-image upload and synthetic sample form |
-| Schema | Field editor with stable IDs, labels, types, options, and required flags |
-| Recognition | Deterministic Mock + OpenAI-compatible provider |
-| Review | Editable values, confidence, low-confidence highlighting |
-| Export | JSON, CSV, Excel |
-| Privacy | No account, no localStorage persistence, no backend required |
+[查看样张](public/samples/sample-form.svg) · [字段类型](src/schema.ts) · [识别接口](src/provider.ts) · [导出实现](src/export.ts)
 
-## 最小使用方式
+运行 `npm run check` 可完成测试与构建。
 
-```bash
-npm install
-npm run dev
-```
-
-Click **Use synthetic sample**, then **Recognize**, and export the result.
-
-## 隐私与边界
-
-Mock mode is fully local. Remote vision mode only sends the selected form images to the provider configured by the user.
-
-## 文档
-
-- `README.md` — English introduction
-- `LICENSE` — MIT
-- `CONTRIBUTING.md` — 贡献边界
-- `SECURITY.md` — 安全反馈
-- `ARCHITECTURE.md` — 项目结构与边界
-- `CONTRIBUTING.md` — 贡献边界
-- `SECURITY.md` — 安全反馈
-- `CODE_OF_CONDUCT.md` — 社区准则
-- `CHANGELOG.md` — 版本记录
-
-## License
-
-MIT。
+[架构](ARCHITECTURE.md) · [贡献指南](CONTRIBUTING.md) · [安全反馈](SECURITY.md) · [更新记录](CHANGELOG.md) · [MIT](LICENSE)

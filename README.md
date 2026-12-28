@@ -1,84 +1,32 @@
 # Paperform Studio
 
-[![CI](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+**Review a paper form before it becomes a spreadsheet.** Define the fields, check uncertain answers and export a record as Excel, CSV or JSON. Try the built-in sample without an API key.
 
-> **一张纸质表单，30 秒变成可信的 Excel。**
->
-> 本地优先的纸质表单识别工作台：照片 → 字段定义 → 低置信度校对 → JSON / CSV / Excel。
->
-> Paper in. Structured data out. A local-first paper-form studio: photos → field schema → uncertainty review → JSON, CSV, or Excel.
+[简体中文](README_CN.md) · [Quick start](#quick-start) · [![CI](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-![Paperform Studio demo](assets/demo.gif)
-
-## Why teams download it
-
-- A concrete paper-to-data workflow, not a mock dashboard.
-- Mock mode runs the complete experience without an API key.
-- Low-confidence answers are highlighted and editable.
-- Exports are ready for pipelines, spreadsheets, and Excel workflows.
-- Images and API keys stay in the current browser session.
+![Loading a sample, editing answers and exporting a record](assets/demo.gif)
 
 ## Quick start
 
+Use Node.js 20+ and npm 10+. Open the URL printed by Vite.
+
 ```bash
-npm install
+git clone https://github.com/qiaoxun08/paperform-studio.git
+cd paperform-studio
+npm ci
 npm run dev
 ```
 
-## How it works
+## Your first export
 
-1. Load a synthetic form or upload your own photos.
-2. Define text, single-choice, multi-choice, number, and date fields.
-3. Recognize with the built-in mock provider or an OpenAI-compatible vision model.
-4. Review and correct low-confidence values.
-5. Export JSON, CSV, or `.xlsx`.
+Switch to **EN**, click **Use synthetic sample**, leave **Mock** selected and click **Recognize**. Edit `A-17`, then export Excel. Look for the updated value and the original `_confidence` column in the `Extracted` sheet.
 
-## What is inside
+- **Mock** returns fixed answers by field ID. It runs locally and does no OCR. Add a new required field before recognition to see the review flag.
+- **Vision** sends the field definitions, selected images and any supplied API key to your configured OpenAI-compatible endpoint. Use a trusted provider and a non-sensitive sample. The app does not save images or keys to localStorage.
+- **Export** creates one record per recognition, even with multiple images. JSON preserves the schema and result. CSV and Excel use field labels as columns, so choose unique labels.
 
-| Area | What you get |
-|---|---|
-| Input | Multi-image upload and synthetic sample form |
-| Schema | Field editor with stable IDs, labels, types, options, and required flags |
-| Recognition | Deterministic Mock + OpenAI-compatible provider |
-| Review | Editable values, confidence, low-confidence highlighting |
-| Export | JSON, CSV, Excel |
-| Privacy | No account, no localStorage persistence, no backend required |
+[Sample form](public/samples/sample-form.svg) · [Field types](src/schema.ts) · [Providers](src/provider.ts) · [Export code](src/export.ts)
 
-## Minimal usage
+Run `npm run check` to test and build.
 
-```bash
-npm install
-npm run dev
-```
-
-Click **Use synthetic sample**, then **Recognize**, and export the result.
-
-## Privacy and boundaries
-
-Mock mode is fully local. Remote vision mode only sends the selected form images to the provider configured by the user.
-
-## Requirements
-
-- Node.js 20+
-- npm 10+
-- A modern evergreen browser for the playground or demo
-
-## Project status
-
-Active. The public scope is intentionally focused, documented, tested, and safe to adapt.
-
-## Documentation
-
-- `README_CN.md` — Chinese introduction
-- `LICENSE` — MIT
-- `CONTRIBUTING.md` — contribution boundaries
-- `SECURITY.md` — security reporting
-- `ARCHITECTURE.md` — project structure and boundaries
-- `CONTRIBUTING.md` — contribution boundaries
-- `SECURITY.md` — security reporting
-- `CODE_OF_CONDUCT.md` — community expectations
-- `CHANGELOG.md` — release history
-
-## License
-
-MIT.
+[Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT](LICENSE)
