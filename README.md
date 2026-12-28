@@ -1,31 +1,22 @@
 # Paperform Studio
+
+[![CI](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 > **一张纸质表单，30 秒变成可信的 Excel。**
 >
-> 本地优先的纸质表单识别工作台：上传照片、定义字段、低置信度校对，再导出 JSON、CSV 或 Excel。
+> 本地优先的纸质表单识别工作台：照片 → 字段定义 → 低置信度校对 → JSON / CSV / Excel。
 >
-> A local-first paper-form studio: upload photos, define fields, review uncertainty, and export JSON, CSV, or Excel.
-
-**Paper in. Structured data out.**
-
-Paperform Studio is a local-first browser tool for turning paper form photos into reviewed JSON, CSV, and Excel data. Define your fields, add one or more photos, choose the built-in mock provider or an OpenAI-compatible vision model, correct uncertain answers, and export the result.
-
-The entire demo works without an API key: load the synthetic sample form and run the deterministic mock recognizer in under 30 seconds.
+> Paper in. Structured data out. A local-first paper-form studio: photos → field schema → uncertainty review → JSON, CSV, or Excel.
 
 ![Paperform Studio demo](assets/demo.gif)
 
 ## Why teams download it
 
-- The first viewport proves the idea instead of describing it.
-- The interaction exposes the mechanism instead of hiding it behind marketing copy.
-- The repository is usable, testable, responsive, and safe to adapt.
-
-## What makes it useful
-
-- **Schema-driven recognition.** The prompt is generated from your field definitions instead of guessing a fixed form shape.
-- **Review before export.** Every extracted value is editable and low-confidence fields are highlighted.
-- **Local-first.** Images and API keys stay in the current browser session and are never written to localStorage.
-- **Three export formats.** JSON for pipelines, CSV for spreadsheets, and `.xlsx` for Excel workflows.
-- **No account or backend required.** The built-in mock provider makes the complete flow testable offline.
+- A concrete paper-to-data workflow, not a mock dashboard.
+- Mock mode runs the complete experience without an API key.
+- Low-confidence answers are highlighted and editable.
+- Exports are ready for pipelines, spreadsheets, and Excel workflows.
+- Images and API keys stay in the current browser session.
 
 ## Quick start
 
@@ -34,80 +25,45 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. Click **Use synthetic sample**, then **Recognize**.
+## How it works
 
-For a production preview:
+1. Load a synthetic form or upload your own photos.
+2. Define text, single-choice, multi-choice, number, and date fields.
+3. Recognize with the built-in mock provider or an OpenAI-compatible vision model.
+4. Review and correct low-confidence values.
+5. Export JSON, CSV, or `.xlsx`.
+
+## What is inside
+
+| Area | What you get |
+|---|---|
+| Input | Multi-image upload and synthetic sample form |
+| Schema | Field editor with stable IDs, labels, types, options, and required flags |
+| Recognition | Deterministic Mock + OpenAI-compatible provider |
+| Review | Editable values, confidence, low-confidence highlighting |
+| Export | JSON, CSV, Excel |
+| Privacy | No account, no localStorage persistence, no backend required |
+
+## Minimal usage
 
 ```bash
-npm run preview
+npm install
+npm run dev
 ```
 
-## Field schema
+Click **Use synthetic sample**, then **Recognize**, and export the result.
 
-The studio supports:
+## Privacy and boundaries
 
-- `text`
-- `single` choice
-- `multiple` choice
-- `number`
-- `date`
+Mock mode is fully local. Remote vision mode only sends the selected form images to the provider configured by the user.
 
-A field has a stable `id`, display label, type, optional choices, and a required flag. The recognition prompt asks the model to return:
+## Documentation
 
-```json
-{
-  "values": { "field_id": "value" },
-  "confidence": { "field_id": 0.95 },
-  "low_confidence": ["field_id"],
-  "notes": []
-}
-```
-
-## Recognition providers
-
-### Mock
-
-The default provider returns deterministic synthetic values. It is intended for demos, tests, and first-run experience.
-
-### OpenAI-compatible
-
-Choose **OpenAI-compatible** and enter:
-
-- Base URL, for example `https://api.example.invalid/v1`
-- Model name
-- API key, held only in page memory
-
-The browser sends the schema prompt and image data URLs to `/chat/completions`. Depending on the provider, CORS must be allowed. For stricter providers, put a small local proxy in front of the API.
-
-## Privacy
-
-- Images are read in the browser and are not uploaded unless you explicitly select a remote provider.
-- API keys are never stored in `localStorage`, logs, exports, or the repository.
-- The synthetic sample and mock results contain no personal data.
-- The app has no analytics, account system, or background sync.
-
-## Project shape
-
-```text
-src/
-  schema.ts       schema normalization, validation, prompt builder
-  provider.ts     mock and OpenAI-compatible recognition providers
-  export.ts       JSON, CSV, and Excel exporters
-  App.tsx         three-step studio interface
-  styles.css      responsive visual system
-public/samples/   original synthetic sample form
-tests/            schema, provider, and export tests
-```
-
-## GitHub Pages
-
-The Vite config uses `base: './'`, so the built app works from a project Pages URL such as:
-
-```text
-https://<user>.github.io/paperform-studio/
-```
-
-The included `deploy-playground.yml` workflow deploys the `dist/` directory with GitHub Actions.
+- `README_CN.md` — Chinese introduction
+- `LICENSE` — MIT
+- `CONTRIBUTING.md` — contribution boundaries
+- `SECURITY.md` — security reporting
+- `CHANGELOG.md` — release history
 
 ## License
 
