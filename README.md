@@ -1,4 +1,9 @@
 # Paperform Studio
+> **把纸质表单，变成可信的数据。**
+>
+> 本地优先的纸质表单识别工作台：上传照片、定义字段、低置信度校对，再导出 JSON、CSV 或 Excel。
+>
+> A local-first paper-form studio: upload photos, define fields, review uncertainty, and export JSON, CSV, or Excel.
 
 **Paper in. Structured data out.**
 
@@ -7,6 +12,12 @@ Paperform Studio is a local-first browser tool for turning paper form photos int
 The entire demo works without an API key: load the synthetic sample form and run the deterministic mock recognizer in under 30 seconds.
 
 ![Paperform Studio demo](assets/demo.gif)
+
+## Why teams download it
+
+- The first viewport proves the idea instead of describing it.
+- The interaction exposes the mechanism instead of hiding it behind marketing copy.
+- The repository is usable, testable, responsive, and safe to adapt.
 
 ## What makes it useful
 
