@@ -1,8 +1,8 @@
 # Paperform Studio
 
-**Review a paper form before it becomes a spreadsheet.** Define the fields, check uncertain answers and export a record as Excel, CSV or JSON. Try the built-in sample without an API key.
+Check extracted answers against a paper form and export them to Excel, CSV or JSON. The sample uses fixed answers. Reading your own forms requires a vision model.
 
-[简体中文](README_CN.md) · [Quick start](#quick-start) · [![CI](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[Live demo](https://qiaoxun08.github.io/paperform-studio/) · [简体中文](README_CN.md) · [Quick start](#quick-start) · [![CI](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ![Loading a sample, editing answers and exporting a record](assets/demo.gif)
 

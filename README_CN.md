@@ -1,8 +1,8 @@
 # Paperform Studio
 
-**先校对，再把纸质表单变成 Excel。** 自定义字段，逐项检查可疑答案，导出 Excel、CSV 或 JSON。内置样张无需 API Key 就能体验完整流程。
+对照问卷照片校对识别结果，改完导出 Excel、CSV 或 JSON。内置样张用的是预设答案，识别自己的照片需要接入视觉模型。
 
-[English](README.md) · [快速开始](#快速开始) · [![CI](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[在线演示](https://qiaoxun08.github.io/paperform-studio/) · [English](README.md) · [快速开始](#快速开始) · [![CI](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ![加载合成样张、校对答案并导出记录](assets/demo.gif)
 
