@@ -63,6 +63,10 @@ Mock mode is fully local. Remote vision mode only sends the selected form images
 - `LICENSE` — MIT
 - `CONTRIBUTING.md` — 贡献边界
 - `SECURITY.md` — 安全反馈
+- `ARCHITECTURE.md` — 项目结构与边界
+- `CONTRIBUTING.md` — 贡献边界
+- `SECURITY.md` — 安全反馈
+- `CODE_OF_CONDUCT.md` — 社区准则
 - `CHANGELOG.md` — 版本记录
 
 ## License
