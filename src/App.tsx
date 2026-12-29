@@ -1,4 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type BatchEntry,
+  createBatchEntry,
+  editSavedEntry,
+  getDisplayedImages,
+  removeSavedEntry,
+  saveActiveEntry,
+  shouldShowHighlight,
+} from './batch';
 import { DOCUMENT_PRESETS, getPreset } from './presets';
 import { defaultSchema, normalizeField, parseSchemaJson, serializeSchema, validateSchema } from './schema';
 import { manualRecord, mockRecognize, recognize } from './provider';
@@ -69,6 +78,7 @@ const copy = {
     invalidSchema: '字段配置有误',
     demoResult: '模拟答案来自预设。核对样张上的高亮项与右侧表格。图片未上传。',
     privacy: '手动录入和模拟模式无需密钥',
+    noSourceImage: '该行未关联原图，已隐藏区域高亮。',
     savedList: '已存入本批',
     footer: 'Paperform Studio / local-first document extraction',
   },
@@ -133,6 +143,7 @@ const copy = {
     invalidSchema: 'Schema needs attention',
     demoResult: 'Preset answers with a deliberate mismatch to catch. No image was uploaded.',
     privacy: 'No key needed for manual entry or Mock',
+    noSourceImage: 'No source image is attached to this row; region highlight is hidden.',
     savedList: 'Saved in batch',
     footer: 'Paperform Studio / local-first document extraction',
   },
@@ -243,18 +254,24 @@ export function App() {
   const t = copy[lang];
   const [presetId, setPresetId] = useState<PresetId>('survey');
   const [schema, setSchema] = useState<FormSchema>(defaultSchema);
-  const [images, setImages] = useState<string[]>([]);
+  const [stagedImages, setStagedImages] = useState<string[]>([]);
   const [provider, setProvider] = useState<ProviderConfig>({ kind: 'mock', baseUrl: '', model: 'mock-vision-1', apiKey: '' });
-  const [result, setResult] = useState<RecognitionResult | null>(null);
+  const [activeEntry, setActiveEntry] = useState<BatchEntry | null>(null);
   const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState<RecognitionResult[]>([]);
+  const [saved, setSaved] = useState<BatchEntry[]>([]);
   const [zoom, setZoom] = useState('');
   const [activeFieldId, setActiveFieldId] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const schemaFileInput = useRef<HTMLInputElement>(null);
-  const rows = result ? [...saved, result] : saved;
-  const locked = busy || result !== null;
-  const isSample = images.length === 1 && images[0].startsWith('data:image/svg+xml;charset=utf-8,');
+  const result = activeEntry?.result ?? null;
+  const displayedImages = getDisplayedImages(activeEntry, stagedImages);
+  const showHighlight = shouldShowHighlight(activeEntry, displayedImages);
+  const rows = useMemo(
+    () => (activeEntry ? [...saved.map((entry) => entry.result), activeEntry.result] : saved.map((entry) => entry.result)),
+    [saved, activeEntry],
+  );
+  const locked = busy || activeEntry !== null;
+  const isSample = displayedImages.length === 1 && displayedImages[0].startsWith('data:image/svg+xml;charset=utf-8,');
   const requestedPreset = useRef<PresetId>((() => {
     const raw = new URLSearchParams(location.search).get('preset');
     return raw === 'invoice' || raw === 'lab_log' || raw === 'registration' || raw === 'grade_sheet' ? raw : 'survey';
@@ -264,12 +281,12 @@ export function App() {
   const schemaErrors = useMemo(() => validateSchema(schema), [schema]);
 
   const activeRegion: FieldRegion | null = useMemo(() => {
-    if (!activeFieldId) return null;
+    if (!activeFieldId || !showHighlight) return null;
     const fromResult = result?.regions?.[activeFieldId];
     if (fromResult) return fromResult;
     const fromSchema = schema.fields.find((field) => field.id === activeFieldId)?.region;
     return fromSchema ?? null;
-  }, [activeFieldId, result, schema]);
+  }, [activeFieldId, result, schema, showHighlight]);
 
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
@@ -311,12 +328,12 @@ export function App() {
         reader.onerror = () => reject(new Error('Could not read the selected image.'));
         reader.readAsDataURL(file);
       })));
-      setImages(current => [...current, ...pages]);
+      setStagedImages(current => [...current, ...pages]);
     });
   }
 
   function loadSample(review = false, targetPresetId: PresetId = presetId, fromHero = false) {
-    if (fromHero && (images.length || schema !== defaultSchema || saved.length || locked)) {
+    if (fromHero && (stagedImages.length || schema !== defaultSchema || saved.length || locked)) {
       showStudio();
       return;
     }
@@ -326,28 +343,34 @@ export function App() {
         const response = await fetch('./samples/sample-form.svg');
         if (!response.ok) throw new Error('Sample unavailable.');
         const content = await response.text();
+        const sampleImage = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(content)}`;
         setPresetId('survey');
         setSchema(defaultSchema);
-        setImages([`data:image/svg+xml;charset=utf-8,${encodeURIComponent(content)}`]);
         setProvider(current => ({ ...current, kind: 'mock' }));
         if (review) {
           const next = mockRecognize(defaultSchema);
-          setResult(next);
+          setActiveEntry(createBatchEntry(next, [sampleImage]));
+          setStagedImages([]);
           setActiveFieldId(next.lowConfidence[0] ?? null);
+        } else {
+          setStagedImages([sampleImage]);
         }
         showStudio();
       });
       return;
     }
     if (preset.sampleSvg) {
+      const sampleImage = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(preset.sampleSvg)}`;
       setPresetId(targetPresetId);
-      setImages([`data:image/svg+xml;charset=utf-8,${encodeURIComponent(preset.sampleSvg)}`]);
       setSchema(preset.schema);
       setProvider(current => ({ ...current, kind: 'mock' }));
       if (review) {
         const next = mockRecognize(preset.schema);
-        setResult(next);
+        setActiveEntry(createBatchEntry(next, [sampleImage]));
+        setStagedImages([]);
         setActiveFieldId(next.lowConfidence[0] ?? null);
+      } else {
+        setStagedImages([sampleImage]);
       }
       showStudio();
     }
@@ -361,7 +384,7 @@ export function App() {
     setError('');
     setActiveFieldId(null);
     // Clear any stale synthetic sample when switching templates without ambushing the user into review mode.
-    setImages(current => (current.length === 1 && current[0].startsWith('data:image/svg+xml;charset=utf-8,')) ? [] : current);
+    setStagedImages(current => (current.length === 1 && current[0].startsWith('data:image/svg+xml;charset=utf-8,')) ? [] : current);
   }
 
   function importSchemaFile(file: File | null) {
@@ -384,50 +407,50 @@ export function App() {
 
   function runRecognition() {
     void run(async () => {
-      const next = await recognize(schema, images, provider);
-      setResult(next);
+      const boundImages = [...stagedImages];
+      const next = await recognize(schema, boundImages, provider);
+      setActiveEntry(createBatchEntry(next, boundImages));
+      setStagedImages([]);
       setActiveFieldId(next.lowConfidence[0] ?? schema.fields[0]?.id ?? null);
       showStudio();
     });
   }
 
   function saveRow() {
-    if (!result) return;
-    setSaved(current => [...current, result]);
-    setResult(null);
-    setImages([]);
+    if (!activeEntry) return;
+    const nextState = saveActiveEntry(saved, activeEntry);
+    setSaved(nextState.saved);
+    setActiveEntry(nextState.activeEntry);
     setActiveFieldId(null);
     setError('');
     showStudio();
   }
 
   function editSavedRow(index: number) {
+    if (!saved[index]) return;
     const target = saved[index];
-    if (!target) return;
-    setSaved(current => {
-      const next = current.filter((_, i) => i !== index);
-      return result ? [...next, result] : next;
-    });
-    setResult(target);
-    setActiveFieldId(target.lowConfidence[0] ?? schema.fields[0]?.id ?? null);
+    const nextState = editSavedEntry(saved, activeEntry, index);
+    setSaved(nextState.saved);
+    setActiveEntry(nextState.activeEntry);
+    setActiveFieldId(target.result.lowConfidence[0] ?? schema.fields[0]?.id ?? null);
   }
 
   function removeSavedRow(index: number) {
-    setSaved(current => current.filter((_, i) => i !== index));
+    setSaved(current => removeSavedEntry(current, index));
   }
 
   function clearBatch() {
     if (!window.confirm(t.confirmBatch)) return;
     setSaved([]);
-    setResult(null);
-    setImages([]);
+    setActiveEntry(null);
+    setStagedImages([]);
     setActiveFieldId(null);
     setError('');
   }
 
   // Keyboard-first rapid review shortcuts when editing a row.
   useEffect(() => {
-    if (!result) return;
+    if (!activeEntry) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
         event.preventDefault();
@@ -435,7 +458,7 @@ export function App() {
         return;
       }
       if (event.altKey && event.key.toLowerCase() === 'l') {
-        const lowIds = result.lowConfidence;
+        const lowIds = activeEntry.result.lowConfidence;
         if (!lowIds.length) return;
         event.preventDefault();
         const curIdx = activeFieldId ? lowIds.indexOf(activeFieldId) : -1;
@@ -447,12 +470,15 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [result, activeFieldId]);
+  }, [activeEntry, activeFieldId, saved]);
 
   const updateValue = (id: string, value: FieldValue) => {
-    setResult((current) => current ? {
+    setActiveEntry((current) => current ? {
       ...current,
-      values: { ...current.values, [id]: value },
+      result: {
+        ...current.result,
+        values: { ...current.result.values, [id]: value },
+      },
     } : current);
   };
 
@@ -484,7 +510,7 @@ export function App() {
             <h1>{t.title}<br /><em>{t.titleAccent}</em></h1>
             <p className="lede">{t.lede}</p>
             <button className="button button--dark" type="button" disabled={busy} onClick={() => loadSample(true, 'survey', true)}>
-              {rows.length || images.length || schema !== defaultSchema ? (lang === 'zh' ? '返回工作台' : 'Back to studio') : t.try}
+              {rows.length || stagedImages.length || schema !== defaultSchema ? (lang === 'zh' ? '返回工作台' : 'Back to studio') : t.try}
             </button>
           </div>
           <div className="hero-art" aria-hidden="true">
@@ -511,15 +537,15 @@ export function App() {
               <strong>{t.drop}</strong>
               <small>{t.dropHint}</small>
             </label>}
-            {images.length > 0 && <div className="image-strip">
-              {images.map((image, index) => (
+            {displayedImages.length > 0 && <div className="image-strip">
+              {displayedImages.map((image, index) => (
                 <button className="scan" key={index} type="button" onClick={() => {
                   setZoom(image);
                   dialog.current?.showModal();
                 }}>
                   <div className="scan-stage">
                     <img src={image} alt={`${t.source} ${index + 1}`} />
-                    {index === 0 && activeRegion && (
+                    {index === 0 && showHighlight && activeRegion && (
                       <div
                         className="scan-highlight"
                         aria-hidden="true"
@@ -539,13 +565,13 @@ export function App() {
             {!result && <div className="button-row">
               {currentPreset.hasSample && (
                 <>
-                  <button className="button button--quiet" type="button" disabled={busy || images.length > 0} onClick={() => loadSample(false, presetId)}>{t.sample}</button>
+                  <button className="button button--quiet" type="button" disabled={busy || stagedImages.length > 0} onClick={() => loadSample(false, presetId)}>{t.sample}</button>
                   <button className="button button--light" type="button" disabled={busy} onClick={() => loadSample(true, presetId)}>{t.reviewSample}</button>
                 </>
               )}
-              <button className="button button--quiet" type="button" disabled={busy || !images.length} onClick={() => { setImages([]); setError(''); }}>{t.clear}</button>
+              <button className="button button--quiet" type="button" disabled={busy || !stagedImages.length} onClick={() => { setStagedImages([]); setError(''); }}>{t.clear}</button>
             </div>}
-            {result && !images.length && <p>{t.manual}</p>}
+            {activeEntry && activeEntry.sourceImages.length === 0 && <p className="no-image-notice">{t.noSourceImage}</p>}
           </section>
 
           {!rows.length && <fieldset className="panel panel--schema" disabled={busy}>
@@ -624,9 +650,9 @@ export function App() {
               </>}
               {schemaErrors.length > 0 && <p className="error" role="alert">{t.invalidSchema} · {schemaErrors.join(' ')}</p>}
               <button className="button button--dark recognize-button" type="button" onClick={runRecognition}
-                disabled={!!schemaErrors.length || !images.length}>{busy ? t.recognizing : t.recognize}</button>
+                disabled={!!schemaErrors.length || !stagedImages.length}>{busy ? t.recognizing : t.recognize}</button>
               <button className="button button--light" type="button" disabled={!!schemaErrors.length}
-                onClick={() => { setError(''); setResult(manualRecord(schema)); setActiveFieldId(schema.fields[0]?.id ?? null); showStudio(); }}>{t.manual}</button>
+                onClick={() => { setError(''); setActiveEntry(createBatchEntry(manualRecord(schema), [])); setActiveFieldId(schema.fields[0]?.id ?? null); showStudio(); }}>{t.manual}</button>
             </fieldset>}
             {error && <p className="error" role="alert">{error}</p>}
             {!rows.length && <p className="empty-result">{t.noResult}</p>}
@@ -667,7 +693,7 @@ export function App() {
               <div className="button-row">
                 <button type="button" className="button button--dark" onClick={saveRow}>{t.draft}</button>
                 <button type="button" className="button button--quiet" onClick={() => {
-                  if (window.confirm(t.confirm)) { setResult(null); setActiveFieldId(null); }
+                  if (window.confirm(t.confirm)) { setActiveEntry(null); setActiveFieldId(null); }
                 }}>{t.discard}</button>
               </div>
             </>}
@@ -676,7 +702,7 @@ export function App() {
               {saved.length > 0 && <div className="saved-list" aria-label={t.savedList}>
                 {saved.map((item, idx) => (
                   <div className="saved-item" key={idx}>
-                    <span>{rowSummary(item, idx)}</span>
+                    <span>{rowSummary(item.result, idx)}</span>
                     <div className="saved-item__actions">
                       <button type="button" className="mini-btn" onClick={() => editSavedRow(idx)}>{t.editRow}</button>
                       <button type="button" className="mini-btn mini-btn--danger" aria-label={`${t.remove} #${idx + 1}`} onClick={() => removeSavedRow(idx)}>×</button>

@@ -108,7 +108,8 @@ dialog::backdrop { background: rgb(23 32 42 / 75%); }
 .result-table td:nth-child(2) { width: 44%; min-width: 128px; }
 .result-table td { overflow-wrap: anywhere; }
 .edit-hint, .batch p { color: var(--muted); font-size: 13px; line-height: 1.5; }
-.demo-note, .notice { color: var(--ink); font-size: 14px; line-height: 1.5; background: var(--notice); padding: 14px; border-radius: 9px; }
+.demo-note, .notice, .no-image-notice { color: var(--ink); font-size: 14px; line-height: 1.5; background: var(--notice); padding: 14px; border-radius: 9px; }
+.no-image-notice { margin-top: 16px; }
 .batch { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 20px; }
 .studio.has-rows { grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); max-width: 1460px; margin: auto; }
 .has-rows .panel--result { grid-column: auto; }
