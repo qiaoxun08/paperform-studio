@@ -14,4 +14,6 @@
 
 ## Quality boundary
 
-The default path is local and synthetic. Remote providers are opt-in and require explicit user configuration.
+Sample answers are synthetic and manual entry creates blank values locally. A remote request requires a configured provider and at least one image. It sends the current images and schema, never prior rows. Each saved row releases the current images and keeps the schema fixed for that batch.
+
+The active draft counts toward the export total. A single-row JSON file has `schema` and `result`. For a batch, `results` is an ordered array. Manual rows have no model scores. CSV uses UTF-8 with a BOM and prefixes formula-like text with an apostrophe. JSON retains the supplied text.

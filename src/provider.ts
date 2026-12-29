@@ -9,15 +9,28 @@ const demoValues: Record<string, FieldValue> = {
   comments: 'More hands-on time, please.',
 };
 
+export function manualRecord(schema: FormSchema): RecognitionResult {
+  return {
+    values: Object.fromEntries(schema.fields.map(field => [field.id, field.type === 'multiple' ? [] : null])),
+    confidence: {},
+    lowConfidence: [],
+    provider: 'manual',
+    notes: [],
+  };
+}
+
 export function mockRecognize(schema: FormSchema): RecognitionResult {
   const values: Record<string, FieldValue> = {};
   const confidence: Record<string, number> = {};
   const lowConfidence: string[] = [];
   for (const field of schema.fields) {
     const fallback = field.type === 'multiple' ? [] : field.type === 'number' ? null : '';
-    values[field.id] = demoValues[field.id] ?? fallback;
-    confidence[field.id] = demoValues[field.id] ? 0.97 : 0.72;
-    if (!demoValues[field.id] && field.required) lowConfidence.push(field.id);
+    const known = Object.hasOwn(demoValues, field.id);
+    values[field.id] = known ? demoValues[field.id] : fallback;
+    // The sample marks Design. Leave a deliberate mismatch for the reviewer.
+    const checkProgram = field.id === 'program';
+    confidence[field.id] = checkProgram ? 0.62 : known ? 0.97 : 0.72;
+    if (checkProgram || (!known && field.required)) lowConfidence.push(field.id);
   }
   return {
     values,
@@ -48,6 +61,7 @@ export async function recognize(
   config: ProviderConfig,
 ): Promise<RecognitionResult> {
   if (config.kind === 'mock') return mockRecognize(schema);
+  if (!images.length) throw new Error('Select at least one image before using a vision provider.');
   if (!config.baseUrl.trim()) throw new Error('Base URL is required for the vision provider.');
   if (!config.model.trim()) throw new Error('Model is required for the vision provider.');
 

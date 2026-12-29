@@ -24,13 +24,27 @@ export function normalizeField(field: Partial<FormField> & { id: string }): Form
   };
 }
 
+export function columnErrors(schema: FormSchema): string[] {
+  const labels = new Set(['_confidence', '__proto__']);
+  const errors: string[] = [];
+  for (const field of schema.fields) {
+    const label = field.label.trim();
+    if (!label) errors.push('Every column needs a label.');
+    else if (labels.has(label)) errors.push(`Duplicate or reserved column: ${label}`);
+    labels.add(label);
+  }
+  return errors;
+}
+
 export function validateSchema(schema: FormSchema): string[] {
   const errors: string[] = [];
   if (!schema.title.trim()) errors.push('Schema title is required.');
   if (schema.fields.length === 0) errors.push('At least one field is required.');
+  errors.push(...columnErrors(schema));
   const ids = new Set<string>();
   for (const field of schema.fields) {
     if (!field.id.trim()) errors.push('Every field needs an id.');
+    if (Object.hasOwn(Object.prototype, field.id)) errors.push(`Reserved field id: ${field.id}`);
     if (ids.has(field.id)) errors.push(`Duplicate field id: ${field.id}`);
     ids.add(field.id);
     if ((field.type === 'single' || field.type === 'multiple') && field.options.length < 2) {

@@ -1,10 +1,12 @@
 # Paperform Studio
 
-Check extracted answers against a paper form and export them to Excel, CSV or JSON. The sample uses fixed answers. Reading your own forms requires a vision model.
+Turn a stack of paper forms into one spreadsheet. Type answers next to each photo or review a vision model’s suggestions. The sample and manual entry need no API key.
 
-[Live demo](https://qiaoxun08.github.io/paperform-studio/) · [简体中文](README_CN.md) · [Quick start](#quick-start) · [![CI](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[Fix a sample answer](https://qiaoxun08.github.io/paperform-studio/?lang=en&demo=1) · [Blank studio](https://qiaoxun08.github.io/paperform-studio/?lang=en) · [简体中文](README_CN.md) · [Quick start](#quick-start) · [![CI](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-![Loading a sample, editing answers and exporting a record](assets/demo.gif)
+[![Correcting Robotics to Design and exporting the row](assets/demo.gif)](https://qiaoxun08.github.io/paperform-studio/?lang=en&demo=1)
+
+The survey says **Design**. The mock deliberately says **Robotics**. Correct the highlighted Program field and try **Export Excel**.
 
 ## Quick start
 
@@ -19,11 +21,15 @@ npm run dev
 
 ## Your first export
 
-Switch to **EN**, click **Use synthetic sample**, leave **Mock** selected and click **Recognize**. Edit `A-17`, then export Excel. Look for the updated value and the original `_confidence` column in the `Extracted` sheet.
+1. Correct the sample and click **Save row and add another**. Several photos can describe a single form.
+2. Choose **Enter manually** and type `A-18` for the next respondent. The export now includes **two rows**, including your current draft.
+3. Export Excel. Check the `Extracted` sheet for Design in the first record and A-18 in the second. The first record retains the mock’s original `program:62%` in `_confidence`. Manual entries have no confidence score.
+
+Saving a row releases its photos and locks the shared schema. The batch stays in this tab. Export before reloading or clearing it.
 
 - **Mock** returns fixed answers by field ID. It runs locally and does no OCR. Add a new required field before recognition to see the review flag.
 - **Vision** sends the field definitions, selected images and any supplied API key to your configured OpenAI-compatible endpoint. Use a trusted provider and a non-sensitive sample. The app does not save images or keys to localStorage.
-- **Export** creates one record per recognition, even with multiple images. JSON preserves the schema and result. CSV and Excel use field labels as columns, so choose unique labels.
+- **Export** checks for duplicate or reserved column names. JSON includes the schema and uses `result` for one row or `results` for several.
 
 [Sample form](public/samples/sample-form.svg) · [Field types](src/schema.ts) · [Providers](src/provider.ts) · [Export code](src/export.ts)
 

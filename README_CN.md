@@ -1,10 +1,12 @@
 # Paperform Studio
 
-对照问卷照片校对识别结果，改完导出 Excel、CSV 或 JSON。内置样张用的是预设答案，识别自己的照片需要接入视觉模型。
+把多份纸质问卷整理成一张 Excel。可以对照原图手动录入，也可以接入视觉模型逐项校对。试用样张和手动录入都不需要密钥。
 
-[在线演示](https://qiaoxun08.github.io/paperform-studio/) · [English](README.md) · [快速开始](#快速开始) · [![CI](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[校对示例问卷](https://qiaoxun08.github.io/paperform-studio/?lang=zh&demo=1) · [空白工作台](https://qiaoxun08.github.io/paperform-studio/?lang=zh) · [English](README.md) · [快速开始](#快速开始) · [![CI](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-![加载合成样张、校对答案并导出记录](assets/demo.gif)
+[![对照纸质问卷，把 Robotics 改成 Design 后导出](assets/demo.gif)](https://qiaoxun08.github.io/paperform-studio/?lang=zh&demo=1)
+
+样张上勾的是 **Design**。模拟结果故意填成 **Robotics**。把高亮的 Program 改对，再试一次「导出 Excel」。
 
 ## 快速开始
 
@@ -19,11 +21,15 @@ npm run dev
 
 ## 导出第一份结果
 
-点「使用合成样张」，保留 Mock 模式，点「开始识别」。把 `A-17` 改成另一个编号再导出 Excel，打开 `Extracted` 工作表，检查新编号和记录原始置信度的 `_confidence` 列。
+1. 纠正第一份样张，点「存入本批，继续下一份」。每份表可以包含多张图片。
+2. 点「手动录入」，把第二份编号填成 `A-18`。本次导出应为 **2 行**，包括正在编辑的一行。
+3. 导出 Excel，在 `Extracted` 工作表核对第一条记录的 Design 和第二条记录的编号。`_confidence` 中的 `program:62%` 是原始模拟值，手动录入行没有置信度。
+
+批次只保留在当前页面。存入本批后会释放当前图片并锁定字段设置，请在刷新或清空前导出。
 
 - **模拟体验**按字段 ID 返回预设答案，全程在本机运行，不做图片文字识别。识别前新增一个必填字段，就能看到待校对标记。
 - **真实识别**会将字段定义、所选图片和填入的 API Key 发给你配置的 OpenAI 兼容视觉服务。请选择可信服务，先用无敏感信息的样张测试。应用不会把图片或密钥写入 localStorage。
-- **导出规则**为每次识别生成一条记录，即使选择了多张图片也是如此。JSON 保留字段定义和结果，CSV 与 Excel 用字段名称做列名，请避免重名。
+- **导出规则** · CSV 和 Excel 使用字段名称作列名，程序会拦截重名和保留列。JSON 保留字段定义，单行使用 `result`，多行使用 `results`。
 
 [查看样张](public/samples/sample-form.svg) · [字段类型](src/schema.ts) · [识别接口](src/provider.ts) · [导出实现](src/export.ts)
 
