@@ -334,7 +334,7 @@ export function App() {
     });
   }
 
-  function loadSample(review = false, targetPresetId: PresetId = presetId, fromHero = false) {
+  function loadSample(review = false, targetPresetId: PresetId = presetId, fromHero = false, scroll = true) {
     if (fromHero && (stagedImages.length || schema !== defaultSchema || saved.length || locked)) {
       showStudio();
       return;
@@ -357,7 +357,7 @@ export function App() {
         } else {
           setStagedImages([sampleImage]);
         }
-        showStudio();
+        if (scroll) showStudio();
       });
       return;
     }
@@ -374,7 +374,7 @@ export function App() {
       } else {
         setStagedImages([sampleImage]);
       }
-      showStudio();
+      if (scroll) showStudio();
     }
   }
 
@@ -403,7 +403,7 @@ export function App() {
     if (demoRequested.current) {
       demoRequested.current = false;
       const target = requestedPreset.current;
-      loadSample(true, target === 'invoice' || target === 'lab_log' ? target : 'survey');
+      loadSample(true, target === 'invoice' || target === 'lab_log' ? target : 'survey', false, false);
     }
   }, []);
 
