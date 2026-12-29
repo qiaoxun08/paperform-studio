@@ -39,6 +39,7 @@ const copy = {
     drop: '拖入纸质表格照片，或点击选择',
     dropHint: '同一份表的多页可一起选。手动录入和模拟模式在本地运行。',
     sample: '使用合成样张',
+    reviewSample: '试校对样张',
     clear: '清空图片',
     schemaTitle: '表单标题',
     addField: '+ 添加字段',
@@ -102,6 +103,7 @@ const copy = {
     drop: 'Drop paper form photos here, or click to choose',
     dropHint: 'Select multiple pages for one record. Manual entry and Mock run locally.',
     sample: 'Use synthetic sample',
+    reviewSample: 'Try sample review',
     clear: 'Clear images',
     schemaTitle: 'Form title',
     addField: '+ Add field',
@@ -253,6 +255,10 @@ export function App() {
   const rows = result ? [...saved, result] : saved;
   const locked = busy || result !== null;
   const isSample = images.length === 1 && images[0].startsWith('data:image/svg+xml;charset=utf-8,');
+  const requestedPreset = useRef<PresetId>((() => {
+    const raw = new URLSearchParams(location.search).get('preset');
+    return raw === 'invoice' || raw === 'lab_log' || raw === 'registration' || raw === 'grade_sheet' ? raw : 'survey';
+  })());
   const demoRequested = useRef(new URLSearchParams(location.search).get('demo') === '1');
   const [error, setError] = useState('');
   const schemaErrors = useMemo(() => validateSchema(schema), [schema]);
@@ -309,8 +315,8 @@ export function App() {
     });
   }
 
-  function loadSample(review = false, targetPresetId: PresetId = presetId) {
-    if (review && targetPresetId === presetId && (images.length || schema !== defaultSchema || saved.length || locked)) {
+  function loadSample(review = false, targetPresetId: PresetId = presetId, fromHero = false) {
+    if (fromHero && (images.length || schema !== defaultSchema || saved.length || locked)) {
       showStudio();
       return;
     }
@@ -320,6 +326,8 @@ export function App() {
         const response = await fetch('./samples/sample-form.svg');
         if (!response.ok) throw new Error('Sample unavailable.');
         const content = await response.text();
+        setPresetId('survey');
+        setSchema(defaultSchema);
         setImages([`data:image/svg+xml;charset=utf-8,${encodeURIComponent(content)}`]);
         setProvider(current => ({ ...current, kind: 'mock' }));
         if (review) {
@@ -332,6 +340,7 @@ export function App() {
       return;
     }
     if (preset.sampleSvg) {
+      setPresetId(targetPresetId);
       setImages([`data:image/svg+xml;charset=utf-8,${encodeURIComponent(preset.sampleSvg)}`]);
       setSchema(preset.schema);
       setProvider(current => ({ ...current, kind: 'mock' }));
@@ -351,28 +360,8 @@ export function App() {
     setSchema(preset.schema);
     setError('');
     setActiveFieldId(null);
-    if (preset.hasSample) {
-      if (preset.id === 'survey') {
-        void run(async () => {
-          const response = await fetch('./samples/sample-form.svg');
-          if (!response.ok) throw new Error('Sample unavailable.');
-          const content = await response.text();
-          setImages([`data:image/svg+xml;charset=utf-8,${encodeURIComponent(content)}`]);
-          setProvider(current => ({ ...current, kind: 'mock' }));
-          const next = mockRecognize(preset.schema);
-          setResult(next);
-          setActiveFieldId(next.lowConfidence[0] ?? null);
-        });
-      } else if (preset.sampleSvg) {
-        setImages([`data:image/svg+xml;charset=utf-8,${encodeURIComponent(preset.sampleSvg)}`]);
-        setProvider(current => ({ ...current, kind: 'mock' }));
-        const next = mockRecognize(preset.schema);
-        setResult(next);
-        setActiveFieldId(next.lowConfidence[0] ?? null);
-      }
-    } else {
-      setImages([]);
-    }
+    // Clear any stale synthetic sample when switching templates without ambushing the user into review mode.
+    setImages(current => (current.length === 1 && current[0].startsWith('data:image/svg+xml;charset=utf-8,')) ? [] : current);
   }
 
   function importSchemaFile(file: File | null) {
@@ -388,7 +377,8 @@ export function App() {
   useEffect(() => {
     if (demoRequested.current) {
       demoRequested.current = false;
-      loadSample(true, 'survey');
+      const target = requestedPreset.current;
+      loadSample(true, target === 'invoice' || target === 'lab_log' ? target : 'survey');
     }
   }, []);
 
@@ -493,7 +483,7 @@ export function App() {
             <p className="eyebrow">{t.eyebrow}</p>
             <h1>{t.title}<br /><em>{t.titleAccent}</em></h1>
             <p className="lede">{t.lede}</p>
-            <button className="button button--dark" type="button" disabled={busy} onClick={() => loadSample(true, 'survey')}>
+            <button className="button button--dark" type="button" disabled={busy} onClick={() => loadSample(true, 'survey', true)}>
               {rows.length || images.length || schema !== defaultSchema ? (lang === 'zh' ? '返回工作台' : 'Back to studio') : t.try}
             </button>
           </div>
@@ -548,7 +538,10 @@ export function App() {
             </div>}
             {!result && <div className="button-row">
               {currentPreset.hasSample && (
-                <button className="button button--quiet" type="button" disabled={busy || images.length > 0} onClick={() => loadSample(false, presetId)}>{t.sample}</button>
+                <>
+                  <button className="button button--quiet" type="button" disabled={busy || images.length > 0} onClick={() => loadSample(false, presetId)}>{t.sample}</button>
+                  <button className="button button--light" type="button" disabled={busy} onClick={() => loadSample(true, presetId)}>{t.reviewSample}</button>
+                </>
               )}
               <button className="button button--quiet" type="button" disabled={busy || !images.length} onClick={() => { setImages([]); setError(''); }}>{t.clear}</button>
             </div>}

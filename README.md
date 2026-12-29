@@ -1,16 +1,16 @@
 # Paperform Studio
 
-Turn a stack of paper forms into one spreadsheet. Type answers next to each photo or review a vision model’s suggestions. The sample and manual entry need no API key.
+Review a paper form beside its source photo, correct low-confidence answers, and export several records into one Excel workbook. No API key is needed for the samples or manual entry.
 
-[Fix a sample answer](https://qiaoxun08.github.io/paperform-studio/?lang=en&demo=1) · [Blank studio](https://qiaoxun08.github.io/paperform-studio/?lang=en) · [简体中文](README_CN.md) · [Quick start](#quick-start) · [![CI](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[Fix a survey](https://qiaoxun08.github.io/paperform-studio/?lang=en&demo=1) · [Fix an invoice](https://qiaoxun08.github.io/paperform-studio/?lang=en&demo=1&preset=invoice) · [Fix a lab log](https://qiaoxun08.github.io/paperform-studio/?lang=en&demo=1&preset=lab_log) · [简体中文](README_CN.md) · [![CI](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/paperform-studio/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[![Correcting Robotics to Design and exporting the row](assets/demo.gif)](https://qiaoxun08.github.io/paperform-studio/?lang=en&demo=1)
+[![Correcting Robotics to Design with live source-region highlight and exporting Excel](assets/demo.gif)](https://qiaoxun08.github.io/paperform-studio/?lang=en&demo=1)
 
-The survey says **Design**. The mock deliberately says **Robotics**. Correct the highlighted Program field and try **Export Excel**.
+Each sample plants one deliberate mismatch: `Robotics` instead of `Design` on the survey, `183.24` instead of `138.24` on the invoice, and `Needs check` instead of `Pass` on the lab log. Focus a row to highlight the matching region on the source scan.
 
 ## Quick start
 
-Use Node.js 20+ and npm 10+. Open the URL printed by Vite.
+Use Node.js 20+ and npm 10+.
 
 ```bash
 git clone https://github.com/qiaoxun08/paperform-studio.git
@@ -19,24 +19,21 @@ npm ci
 npm run dev
 ```
 
-## Your first export
+## Export your first two-row batch
 
-1. Correct the sample and click **Save row and add another**. Several photos can describe a single form.
-2. Choose **Enter manually** and type `A-18` for the next respondent. The export now includes **two rows**, including your current draft.
-3. Export Excel. Check the `Extracted` sheet for Design in the first record and A-18 in the second. The first record retains the mock’s original `program:62%` in `_confidence`. Manual entries have no confidence score.
+1. Open [the survey sample](https://qiaoxun08.github.io/paperform-studio/?lang=en&demo=1), change **Program** from `Robotics` to `Design`, and press `Ctrl+Enter` (or click **Save row and add another**).
+2. Click **Enter manually**, enter `A-18` as the respondent code, and click **Export Excel**.
+3. Open the `Extracted` sheet: row 1 keeps `Design` and the original `program:62%` score in `_confidence`; row 2 keeps `A-18` with no confidence score.
 
-Saving a row releases its photos and locks the shared schema. The batch stays in this tab. Export before reloading or clearing it.
+## Notes on templates and privacy
 
-- **5 document presets** — switch between Survey, Invoice/Expense Receipt (`INV-2026-0419`), Lab Inspection Log (`LAB-09`), Event Registration, and Grade Sheet with one click, plus **Schema JSON import/export**.
-- **Source region highlighting** — hovering or focusing a review row spotlights the matching region directly on the source image.
-- **Keyboard-first review** — press `Alt+L` to jump to the next low-confidence field and `Ctrl/Cmd+Enter` to save the row into the batch.
-- **Saved batch management** — edit or remove any previously saved row before exporting to Excel, CSV, or JSON.
-- **Mock** returns fixed answers by field ID. It runs locally and does no OCR. Add a new required field before recognition to see the review flag.
-- **Vision** sends the field definitions, selected images and any supplied API key to your configured OpenAI-compatible endpoint. Use a trusted provider and a non-sensitive sample. The app does not save images or keys to localStorage.
-- **Export** checks for duplicate or reserved column names. JSON includes the schema and uses `result` for one row or `results` for several.
+- **Five templates** (`Survey`, `Invoice`, `Lab log`, `Registration`, `Grade sheet`) let you inspect and customize fields freely before loading a sample or dropping your own photo. Click **Try sample review** to test any template that ships with a synthetic scan.
+- **Keyboard shortcuts**: `Alt+L` cycles through low-confidence fields; `Ctrl/Cmd+Enter` saves the active row to the batch.
+- **Saved batch rows** can be edited back into the table or removed before exporting to XLSX, CSV, or JSON. Schemas can also be imported and exported as JSON.
+- **Mock** runs locally with preset values and no OCR. **OpenAI-compatible** sends the schema, selected images, and any API key you enter directly to the endpoint you configure; nothing is written to `localStorage`.
 
-[Sample form](public/samples/sample-form.svg) · [Field types](src/schema.ts) · [Providers](src/provider.ts) · [Export code](src/export.ts)
+[Presets](src/presets.ts) · [Schema validation](src/schema.ts) · [Providers](src/provider.ts) · [Export code](src/export.ts) · [Tests](tests/review.test.ts)
 
-Run `npm run check` to test and build.
+Run `npm run check` to typecheck, test, and build.
 
 [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT](LICENSE)

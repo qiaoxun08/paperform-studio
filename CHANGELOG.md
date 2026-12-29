@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Fixed `.scan-highlight` horizontal letterbox drift across narrow and wide viewports by shrinking `.scan-stage` to the exact painted image bounds.
+- Stopped template clicks from hijacking the user into review mode; added an explicit **Try sample review** button and `?demo=1&preset=invoice|lab_log` deep links.
+- Increased `.studio` `scroll-margin-top` to 76px so mobile jumps do not clip the panel heading behind the sticky topbar.
+
 ## 0.2.0
 
 - Expanded from paper surveys into a multi-document local review workbench with 5 presets: Survey, Invoice/Expense Receipt, Lab Inspection Log, Event Registration, and Grade Sheet.

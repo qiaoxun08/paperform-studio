@@ -1,6 +1,6 @@
 {
   "name": "paperform-studio",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Local-first document review studio: switch between survey, invoice, lab log, registration, and grade sheet presets, highlight source regions, review with keyboard shortcuts, and export XLSX, CSV or JSON.",
   "type": "module",
   "license": "MIT",

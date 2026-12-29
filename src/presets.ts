@@ -8,7 +8,7 @@ export const SURVEY_REGIONS: Record<string, FieldRegion> = {
   comments: [0.07, 0.58, 0.84, 0.23],
 };
 
-export const INVOICE_SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">
+export const INVOICE_SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
   <rect width="800" height="1000" rx="12" fill="#fffdf8"/>
   <rect x="42" y="42" width="716" height="916" rx="8" fill="none" stroke="#17202a" stroke-width="3"/>
   <text x="76" y="114" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#17202a">EXPENSE RECEIPT / INVOICE</text>
@@ -34,7 +34,7 @@ export const INVOICE_SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewB
   <text x="76" y="904" font-family="Arial, sans-serif" font-size="18" fill="#6c726f">Check OCR digit order: 138.24 vs 183.24</text>
 </svg>`;
 
-export const LAB_LOG_SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">
+export const LAB_LOG_SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
   <rect width="800" height="1000" rx="12" fill="#fffdf8"/>
   <rect x="42" y="42" width="716" height="916" rx="8" fill="none" stroke="#17202a" stroke-width="3"/>
   <text x="76" y="114" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#17202a">LAB INSPECTION LOG</text>
