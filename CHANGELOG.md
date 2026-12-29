@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Expanded from paper surveys into a multi-document local review workbench with 5 presets: Survey, Invoice/Expense Receipt, Lab Inspection Log, Event Registration, and Grade Sheet.
+- Added embedded synthetic SVG samples for Invoice (`INV-2026-0419`) and Lab Log (`LAB-09`) with deliberate OCR mismatches to verify human review flows offline.
+- Added live source-image field region highlighting on row hover or input focus.
+- Added keyboard-first review shortcuts (`Alt+L` next low-confidence field, `Ctrl/Cmd+Enter` save row to batch).
+- Added Schema JSON import/export and saved batch row edit/delete controls.
+
 ## Unreleased
 
 - Review a deliberately mismatched sample, enter rows manually and export a batch from one tab.

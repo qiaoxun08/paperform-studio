@@ -1,15 +1,7 @@
+import { SURVEY_SCHEMA } from './presets';
 import type { FieldType, FormField, FormSchema } from './types';
 
-export const defaultSchema: FormSchema = {
-  title: 'Community Program Feedback',
-  fields: [
-    { id: 'respondent_code', label: 'Respondent code', type: 'text', options: [], required: true },
-    { id: 'program', label: 'Program', type: 'single', options: ['Design', 'Robotics', 'Media'], required: true },
-    { id: 'satisfaction', label: 'Satisfaction', type: 'single', options: ['Excellent', 'Good', 'Fair'], required: true },
-    { id: 'topics', label: 'Interested topics', type: 'multiple', options: ['AI', 'Design', 'Electronics', 'Writing'], required: false },
-    { id: 'comments', label: 'Comments', type: 'text', options: [], required: false },
-  ],
-};
+export const defaultSchema: FormSchema = SURVEY_SCHEMA;
 
 export function normalizeField(field: Partial<FormField> & { id: string }): FormField {
   const type: FieldType = field.type ?? 'text';
@@ -21,6 +13,7 @@ export function normalizeField(field: Partial<FormField> & { id: string }): Form
       ? (field.options ?? []).map((option) => option.trim()).filter(Boolean)
       : [],
     required: Boolean(field.required),
+    ...(field.region ? { region: field.region } : {}),
   };
 }
 
@@ -54,17 +47,51 @@ export function validateSchema(schema: FormSchema): string[] {
   return errors;
 }
 
+export function serializeSchema(schema: FormSchema): string {
+  return JSON.stringify(schema, null, 2) + '\n';
+}
+
+export function parseSchemaJson(raw: string): FormSchema {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error('Schema JSON could not be parsed.');
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('Schema JSON must be an object with title and fields.');
+  }
+  const obj = parsed as Record<string, unknown>;
+  if (typeof obj.title !== 'string' || !Array.isArray(obj.fields)) {
+    throw new Error('Schema JSON requires a string "title" and array "fields".');
+  }
+  const fields: FormField[] = obj.fields.map((item) => {
+    if (!item || typeof item !== 'object' || typeof (item as Record<string, unknown>).id !== 'string') {
+      throw new Error('Every field entry in Schema JSON requires a string "id".');
+    }
+    const candidate = item as Partial<FormField> & { id: string };
+    return normalizeField(candidate);
+  });
+  const schema: FormSchema = { title: obj.title.trim(), fields };
+  const errors = validateSchema(schema);
+  if (errors.length) {
+    throw new Error(errors.join(' '));
+  }
+  return schema;
+}
+
 export function buildRecognitionPrompt(schema: FormSchema): string {
   const fieldLines = schema.fields.map((field) => {
     const options = field.options.length ? ` Options: ${field.options.join(' | ')}` : '';
     return `- ${field.id} (${field.type}${field.required ? ', required' : ''}) — ${field.label}.${options}`;
   });
   return [
-    `You are extracting data from a paper form titled "${schema.title}".`,
+    `You are extracting data from a document titled "${schema.title}".`,
     'Return only valid JSON with this exact shape:',
-    '{"values":{"field_id":value},"confidence":{"field_id":0.0},"low_confidence":["field_id"],"notes":[]}',
+    '{"values":{"field_id":value},"confidence":{"field_id":0.0},"low_confidence":["field_id"],"regions":{"field_id":[x,y,w,h]},"notes":[]}',
     'Values must match the declared field type. Use null when the answer is absent or unreadable.',
     'For multiple fields, return an array of selected option labels.',
+    'For regions, optionally return normalized [x, y, width, height] boxes in 0..1 coordinates.',
     'Do not invent answers. Put uncertain fields in low_confidence.',
     'Fields:',
     ...fieldLines,

@@ -27,6 +27,10 @@ npm run dev
 
 Saving a row releases its photos and locks the shared schema. The batch stays in this tab. Export before reloading or clearing it.
 
+- **5 document presets** — switch between Survey, Invoice/Expense Receipt (`INV-2026-0419`), Lab Inspection Log (`LAB-09`), Event Registration, and Grade Sheet with one click, plus **Schema JSON import/export**.
+- **Source region highlighting** — hovering or focusing a review row spotlights the matching region directly on the source image.
+- **Keyboard-first review** — press `Alt+L` to jump to the next low-confidence field and `Ctrl/Cmd+Enter` to save the row into the batch.
+- **Saved batch management** — edit or remove any previously saved row before exporting to Excel, CSV, or JSON.
 - **Mock** returns fixed answers by field ID. It runs locally and does no OCR. Add a new required field before recognition to see the review flag.
 - **Vision** sends the field definitions, selected images and any supplied API key to your configured OpenAI-compatible endpoint. Use a trusted provider and a non-sensitive sample. The app does not save images or keys to localStorage.
 - **Export** checks for duplicate or reserved column names. JSON includes the schema and uses `result` for one row or `results` for several.
