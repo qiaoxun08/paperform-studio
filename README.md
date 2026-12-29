@@ -1,11 +1,11 @@
-[![Paperform Studio — Review paper scans beside fields, fix mismatches and export Excel](assets/cover.png)](https://qiaoxun08.github.io/paperform-studio/?lang=en&demo=1)
+[![Paperform Studio — Review paper scans beside fields, fix mismatches and export Excel](assets/cover.png)](https://demo.xunqiao.xyz/paperform-studio/?lang=en&demo=1)
 
-[Fix a survey](https://qiaoxun08.github.io/paperform-studio/?lang=en&demo=1) · [Fix an invoice](https://qiaoxun08.github.io/paperform-studio/?lang=en&demo=1&preset=invoice) · [Fix a lab log](https://qiaoxun08.github.io/paperform-studio/?lang=en&demo=1&preset=lab_log) · [Quick start](#quick-start) · [简体中文](README_CN.md)
+[Fix a survey](https://demo.xunqiao.xyz/paperform-studio/?lang=en&demo=1) · [Fix an invoice](https://demo.xunqiao.xyz/paperform-studio/?lang=en&demo=1&preset=invoice) · [Fix a lab log](https://demo.xunqiao.xyz/paperform-studio/?lang=en&demo=1&preset=lab_log) ([GitHub Pages fallback](https://qiaoxun08.github.io/paperform-studio/?lang=en&demo=1)) · [More projects](https://xunqiao.xyz/projects) · [Quick start](#quick-start) · [简体中文](README_CN.md)
 
 Review a paper form beside its source photo, correct low-confidence answers, and export several records into one Excel workbook. No API key is needed for the samples or manual entry.
 
 <p align="center">
-  <a href="https://qiaoxun08.github.io/paperform-studio/?lang=en&demo=1"><img src="assets/demo.gif" width="760" alt="Correcting Robotics to Design with live source-region highlight and exporting Excel"></a>
+  <a href="https://demo.xunqiao.xyz/paperform-studio/?lang=en&demo=1"><img src="assets/demo.gif" width="760" alt="Correcting Robotics to Design with live source-region highlight and exporting Excel"></a>
 </p>
 
 *Each sample plants one deliberate mismatch: `Robotics` instead of `Design` on the survey, `183.24` instead of `138.24` on the invoice, and `Needs check` instead of `Pass` on the lab log. Focus a row to highlight the matching region on the source scan.*
@@ -23,18 +23,18 @@ npm run dev
 
 ## Export your first two-row batch
 
-1. Open [the survey sample](https://qiaoxun08.github.io/paperform-studio/?lang=en&demo=1), change **Program** from `Robotics` to `Design`, and press `Ctrl+Enter` (or click **Save row and add another**).
+1. Open [the survey sample](https://demo.xunqiao.xyz/paperform-studio/?lang=en&demo=1), change **Program** from `Robotics` to `Design`, and press `Ctrl+Enter` (or click **Save row and add another**).
 2. Click **Enter manually**, enter `A-18` as the respondent code, and click **Export Excel**.
 3. Open the `Extracted` sheet: row 1 keeps `Design` and the original `program:62%` score in `_confidence`; row 2 keeps `A-18` with no confidence score.
 
 <details>
 <summary>See the invoice and lab log review views</summary>
 
-[![Invoice sample highlighting 138.24 while Total amount shows 183.24](assets/invoice-review.png)](https://qiaoxun08.github.io/paperform-studio/?lang=en&demo=1&preset=invoice)
+[![Invoice sample highlighting 138.24 while Total amount shows 183.24](assets/invoice-review.png)](https://demo.xunqiao.xyz/paperform-studio/?lang=en&demo=1&preset=invoice)
 
 *Invoice preset (`INV-2026-0419`): focusing **Total amount** frames `138.24` on the source receipt so the transposed `183.24` stands out immediately.*
 
-[![Lab log sample highlighting Pass while Status shows Needs check](assets/lab-log-review.png)](https://qiaoxun08.github.io/paperform-studio/?lang=en&demo=1&preset=lab_log)
+[![Lab log sample highlighting Pass while Status shows Needs check](assets/lab-log-review.png)](https://demo.xunqiao.xyz/paperform-studio/?lang=en&demo=1&preset=lab_log)
 
 *Lab log preset (`LAB-09`): focusing **Status** frames the ticked **Pass** checkbox on the bench sheet while the extracted value shows `Needs check`.*
 

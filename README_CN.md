@@ -1,11 +1,11 @@
-[![Paperform Studio — 对照原图校对纸质单据，修正识别错填并导出 Excel](assets/cover.png)](https://qiaoxun08.github.io/paperform-studio/?lang=zh&demo=1)
+[![Paperform Studio — 对照原图校对纸质单据，修正识别错填并导出 Excel](assets/cover.png)](https://demo.xunqiao.xyz/paperform-studio/?lang=zh&demo=1)
 
-[校对问卷样张](https://qiaoxun08.github.io/paperform-studio/?lang=zh&demo=1) · [校对发票样张](https://qiaoxun08.github.io/paperform-studio/?lang=zh&demo=1&preset=invoice) · [校对实验记录](https://qiaoxun08.github.io/paperform-studio/?lang=zh&demo=1&preset=lab_log) · [快速开始](#快速开始) · [English](README.md)
+[校对问卷样张](https://demo.xunqiao.xyz/paperform-studio/?lang=zh&demo=1) · [校对发票样张](https://demo.xunqiao.xyz/paperform-studio/?lang=zh&demo=1&preset=invoice) · [校对实验记录](https://demo.xunqiao.xyz/paperform-studio/?lang=zh&demo=1&preset=lab_log)（[海外 / GitHub Pages 备用](https://qiaoxun08.github.io/paperform-studio/?lang=zh&demo=1)）· [更多项目](https://xunqiao.xyz/projects) · [快速开始](#快速开始) · [English](README.md)
 
 对照原图校对纸质单据，改完错填后把多份记录合并导出成一张 Excel。试用样张和手动录入全程不需要 API Key。
 
 <p align="center">
-  <a href="https://qiaoxun08.github.io/paperform-studio/?lang=zh&demo=1"><img src="assets/demo.gif" width="760" alt="对照原图高亮区域把 Robotics 改成 Design 并导出 Excel"></a>
+  <a href="https://demo.xunqiao.xyz/paperform-studio/?lang=zh&demo=1"><img src="assets/demo.gif" width="760" alt="对照原图高亮区域把 Robotics 改成 Design 并导出 Excel"></a>
 </p>
 
 *三份自带样张各留了一处错：问卷里是 `Robotics`（原图勾了 `Design`），发票里是 `183.24`（原图是 `138.24`），实验单里是 `Needs check`（原图勾了 `Pass`）。聚焦右侧表格行，左侧原图会直接框出对应区域。*
@@ -23,18 +23,18 @@ npm run dev
 
 ## 导出第一份两行结果
 
-1. 打开[问卷样张](https://qiaoxun08.github.io/paperform-studio/?lang=zh&demo=1)，把 **Program** 从 `Robotics` 改成 `Design`，按 `Ctrl+Enter`（或点「存入本批，继续下一份」）。
+1. 打开[问卷样张](https://demo.xunqiao.xyz/paperform-studio/?lang=zh&demo=1)，把 **Program** 从 `Robotics` 改成 `Design`，按 `Ctrl+Enter`（或点「存入本批，继续下一份」）。
 2. 点「手动录入」，编号填 `A-18`，点「导出 Excel」。
 3. 打开 `Extracted` 工作表：第一行是 `Design`，`_confidence` 仍保留原始 `program:62%`；第二行是 `A-18`，手动录入无置信度。
 
 <details>
 <summary>展开查看发票和实验记录单校对视图</summary>
 
-[![发票样张联动高亮 138.24，右侧 Total amount 为错填的 183.24](assets/invoice-review.png)](https://qiaoxun08.github.io/paperform-studio/?lang=zh&demo=1&preset=invoice)
+[![发票样张联动高亮 138.24，右侧 Total amount 为错填的 183.24](assets/invoice-review.png)](https://demo.xunqiao.xyz/paperform-studio/?lang=zh&demo=1&preset=invoice)
 
 *报销发票样张（`INV-2026-0419`）：聚焦 **Total amount** 时左侧框出原图 `138.24`，一眼看清识别成了 `183.24`。*
 
-[![实验记录单样张联动高亮勾选的 Pass，右侧 Status 为错填的 Needs check](assets/lab-log-review.png)](https://qiaoxun08.github.io/paperform-studio/?lang=zh&demo=1&preset=lab_log)
+[![实验记录单样张联动高亮勾选的 Pass，右侧 Status 为错填的 Needs check](assets/lab-log-review.png)](https://demo.xunqiao.xyz/paperform-studio/?lang=zh&demo=1&preset=lab_log)
 
 *实验记录单样张（`LAB-09`）：聚焦 **Status** 时左侧框出勾选了 **Pass** 的区域，方便立刻修正 `Needs check`。*
 

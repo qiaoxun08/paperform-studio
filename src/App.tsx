@@ -20,6 +20,7 @@ const copy = {
   zh: {
     htmlTitle: 'Paperform Studio — 从纸张到结构化数据',
     language: 'EN',
+    home: '← 寻桥',
     eyebrow: '本地优先 · 多单据校对工作台',
     title: '纸上勾选，',
     titleAccent: '表里校对。',
@@ -85,6 +86,7 @@ const copy = {
   en: {
     htmlTitle: 'Paperform Studio — documents to structured data',
     language: '中文',
+    home: '← Xunqiao',
     eyebrow: 'Local-first document review studio',
     title: 'Paper in.',
     titleAccent: 'Excel out.',
@@ -491,12 +493,17 @@ export function App() {
   }
 
   const currentPreset = getPreset(presetId);
+  const isLocalBundle =
+    (location.hostname === '127.0.0.1' && location.port === '4191') ||
+    (location.hostname === 'localhost' && location.port === '4191');
+  const homeHref = isLocalBundle ? 'http://127.0.0.1:3010/' : 'https://xunqiao.xyz/';
 
   return (
     <div className="app">
       <header className="topbar">
         <a className="wordmark" href="#top"><span className="wordmark__mark">PF</span><span>paperform studio</span></a>
         <div className="topbar__right">
+          <a className="home-link" href={homeHref}>{t.home}</a>
           <a className="source" href="https://github.com/qiaoxun08/paperform-studio">GitHub ↗</a>
           <button className="language-toggle" type="button" onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')}>{t.language}</button>
           <span className="status-pill" role="status">{busy ? t.recognizing : rows.length ? `${t.count} · ${rows.length}` : t.privacy}</span>
