@@ -77,7 +77,7 @@ const copy = {
     noResult: '识别结果会显示在这里。',
     editHint: '点击单元格即可人工修正，聚焦行会联动高亮原图对应区域。',
     invalidSchema: '字段配置有误',
-    demoResult: '模拟答案来自预设。核对样张上的高亮项与右侧表格。图片未上传。',
+    demoResult: '对照原图的高亮区域，核对表格里的模拟答案。图片未上传。',
     privacy: '手动录入和模拟模式无需密钥',
     noSourceImage: '该行未关联原图，已隐藏区域高亮。',
     savedList: '已存入本批',
@@ -244,6 +244,16 @@ function Answer({ field, value, onChange, onFocus }: {
   return <input aria-label={field.label} data-field-id={field.id} value={text} onFocus={onFocus} onChange={event => {
     const next = event.target.value;
     onChange(field.type === 'multiple' ? next.split('|').map(item => item.trim()).filter(Boolean) : next);
+  }} />;
+}
+
+function RegionHighlight({ region }: { region: FieldRegion }) {
+  const [x, y, width, height] = region;
+  return <div className="scan-highlight" aria-hidden="true" style={{
+    left: `${x * 100}%`,
+    top: `${y * 100}%`,
+    width: `${width * 100}%`,
+    height: `${height * 100}%`,
   }} />;
 }
 
@@ -454,6 +464,7 @@ export function App() {
   useEffect(() => {
     if (!activeEntry) return;
     const onKeyDown = (event: KeyboardEvent) => {
+      if (dialog.current?.open || event.defaultPrevented || event.isComposing || event.repeat) return;
       if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
         event.preventDefault();
         saveRow();
@@ -467,7 +478,8 @@ export function App() {
         const nextId = lowIds[(curIdx + 1) % lowIds.length];
         setActiveFieldId(nextId);
         const target = document.querySelector<HTMLElement>(`[data-field-id="${CSS.escape(nextId)}"]`);
-        target?.focus();
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView({ block: 'center', behavior: 'instant' });
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -498,13 +510,22 @@ export function App() {
       (location.hostname === '127.0.0.1' || location.hostname === 'localhost') &&
       location.port === '4191';
     const homeBase = isLocalBundle ? 'http://127.0.0.1:3010' : 'https://xunqiao.xyz';
-    const fromParam = new URLSearchParams(location.search).get('from');
+    const params = new URLSearchParams(location.search);
+    const fromParam = params.get('from');
     return {
       homeHref: `${homeBase}${fromParam === 'projects' ? '/projects' : '/'}`,
-      cameFromXunqiao: fromParam === 'home' || fromParam === 'projects',
+      cameFromXunqiao: params.get('back') === '1' && (fromParam === 'home' || fromParam === 'projects'),
       entryHistoryLength: window.history.length,
     };
   });
+
+  // A shared URL should return to the directory, even in an existing tab.
+  useEffect(() => {
+    const url = new URL(location.href);
+    if (!url.searchParams.has('back')) return;
+    url.searchParams.delete('back');
+    window.history.replaceState(window.history.state, '', url);
+  }, []);
 
   function handleHomeClick(event: React.MouseEvent<HTMLAnchorElement>) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -569,16 +590,7 @@ export function App() {
                   <div className="scan-stage">
                     <img src={image} alt={`${t.source} ${index + 1}`} />
                     {index === 0 && showHighlight && activeRegion && (
-                      <div
-                        className="scan-highlight"
-                        aria-hidden="true"
-                        style={{
-                          left: `${activeRegion[0] * 100}%`,
-                          top: `${activeRegion[1] * 100}%`,
-                          width: `${activeRegion[2] * 100}%`,
-                          height: `${activeRegion[3] * 100}%`,
-                        }}
-                      />
+                      <RegionHighlight region={activeRegion} />
                     )}
                   </div>
                   <span>{t.zoom} ↗</span>
@@ -681,35 +693,51 @@ export function App() {
             {!rows.length && <p className="empty-result">{t.noResult}</p>}
             {result && <>
               {result.provider === 'mock' && <p className="demo-note">{isSample ? t.demoResult : (lang === 'zh' ? '模拟结果只按字段填入预设答案。' : 'Mock supplies fixed answers by field ID.')}</p>}
-              <div className="result-table-wrap">
-                <table className="result-table">
-                  <thead><tr><th>{t.fieldLabel}</th><th>{t.value}</th><th>{t.confidence}</th><th>{t.low}</th></tr></thead>
-                  <tbody>
-                    {schema.fields.map((field) => {
-                      const value = result.values[field.id];
-                      const confidence = Math.round((result.confidence[field.id] ?? 0) * 100);
-                      const isLow = result.lowConfidence.includes(field.id);
-                      const isActive = activeFieldId === field.id;
-                      return <tr
-                        key={field.id}
-                        className={`${isLow ? 'is-low' : ''}${isActive ? ' is-active' : ''}`}
-                        onMouseEnter={() => setActiveFieldId(field.id)}
-                      >
-                        <td><strong>{field.label}</strong><small>{field.id}</small></td>
-                        <td>
-                          <Answer
-                            field={field}
-                            value={value}
-                            onFocus={() => setActiveFieldId(field.id)}
-                            onChange={next => updateValue(field.id, next)}
-                          />
-                        </td>
-                        <td>{Number.isFinite(result.confidence[field.id]) ? `${confidence}%` : '—'}</td>
-                        <td>{isLow ? '!' : ''}</td>
-                      </tr>;
-                    })}
-                  </tbody>
-                </table>
+              <div className="review-fields">
+                {showHighlight && activeRegion && (
+                  <div className="field-proof" aria-hidden="true">
+                    <div className="field-proof-track" style={{
+                      transform: `translateY(-${(activeRegion[1] + activeRegion[3] / 2) * 100}%)`,
+                    }}>
+                      <img src={displayedImages[0]} alt="" />
+                      <RegionHighlight region={activeRegion} />
+                    </div>
+                  </div>
+                )}
+                <div className="result-table-wrap">
+                  <table className="result-table">
+                    <thead><tr><th>{t.fieldLabel}</th><th>{t.value}</th><th>{t.confidence}</th><th>{t.low}</th></tr></thead>
+                    <tbody>
+                      {schema.fields.map((field) => {
+                        const value = result.values[field.id];
+                        const confidence = Math.round((result.confidence[field.id] ?? 0) * 100);
+                        const isLow = result.lowConfidence.includes(field.id);
+                        const isActive = activeFieldId === field.id;
+                        return <tr
+                          key={field.id}
+                          className={`${isLow ? 'is-low' : ''}${isActive ? ' is-active' : ''}`}
+                          onPointerEnter={event => {
+                            if (event.pointerType === 'mouse' && !event.currentTarget.closest('table')?.matches(':focus-within')) {
+                              setActiveFieldId(field.id);
+                            }
+                          }}
+                        >
+                          <td><strong>{field.label}</strong><small>{field.id}</small></td>
+                          <td>
+                            <Answer
+                              field={field}
+                              value={value}
+                              onFocus={() => setActiveFieldId(field.id)}
+                              onChange={next => updateValue(field.id, next)}
+                            />
+                          </td>
+                          <td>{Number.isFinite(result.confidence[field.id]) ? `${confidence}%` : '—'}</td>
+                          <td>{isLow && <span aria-label={t.low} title={t.low}>!</span>}</td>
+                        </tr>;
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
               <p className="edit-hint">{result.lowConfidence.length ? t.review : t.editHint}</p>
               <p className="shortcut-hint">{t.shortcuts}</p>

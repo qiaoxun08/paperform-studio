@@ -21,7 +21,6 @@
   --highlight-bg: rgba(0, 136, 255, 0.14);
   --focus-ring: rgba(0, 136, 255, 0.22);
   --btn-secondary-bg: #EBEBF0;
-  --topbar-bg: rgba(250, 250, 250, 0.62);
   --topbar-solid: #FFFFFF;
   --backdrop: rgba(41, 41, 58, 0.28);
   --scan-shadow: rgba(255, 255, 255, 0.9);
@@ -47,7 +46,6 @@
     --highlight-bg: rgba(0, 145, 255, 0.2);
     --focus-ring: rgba(0, 145, 255, 0.3);
     --btn-secondary-bg: rgba(120, 120, 128, 0.28);
-    --topbar-bg: rgba(18, 18, 18, 0.58);
     --topbar-solid: #1C1C1E;
     --backdrop: rgba(0, 0, 0, 0.68);
     --scan-shadow: rgba(28, 28, 30, 0.9);
@@ -70,9 +68,7 @@ a { color: inherit; text-decoration: none; }
   justify-content: space-between;
   align-items: center;
   padding: 10px clamp(20px, 5vw, 72px);
-  background: var(--topbar-bg);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background: var(--topbar-solid);
   box-shadow: inset 0 -0.5px 0 var(--line);
 }
 .wordmark { display: inline-flex; align-items: center; gap: 10px; font-weight: 750; letter-spacing: -.03em; white-space: nowrap; flex-shrink: 0; }
@@ -163,6 +159,7 @@ input:focus, select:focus { box-shadow: 0 0 0 3px var(--focus-ring); }
 .recognize-button { width: 100%; margin: 17px 0 5px; }
 .error { margin: 11px 0 0; color: var(--danger); font-size: 12px; line-height: 1.5; }
 .empty-result { margin: 30px 0; color: var(--muted); text-align: center; }
+.field-proof { display: none; }
 .result-table-wrap { margin-top: 18px; overflow-x: auto; }
 .result-table { width: 100%; border-collapse: collapse; font-size: 12px; color: var(--ink); }
 .result-table th { padding: 9px 7px; color: var(--muted); font-size: 10px; letter-spacing: .08em; text-align: left; text-transform: uppercase; }
@@ -183,7 +180,8 @@ input, select, label { min-width: 0; }
 .scan-stage img { display: block; width: auto; max-width: 100%; max-height: 54vh; height: auto; }
 .scan span { display: block; padding: 10px; color: var(--ink); font-size: 14px; }
 .scan:focus-visible { outline-offset: -4px; }
-dialog { width: min(94vw, 960px); max-height: 92vh; padding: 16px; color: var(--ink); background: var(--card); border: 0; border-radius: 24px; box-shadow: var(--shadow), var(--sheen); }
+html:has(dialog[open]) { overflow: hidden; }
+dialog { overscroll-behavior: contain; width: min(94vw, 960px); max-height: 92vh; padding: 16px; color: var(--ink); background: var(--card); border: 0; border-radius: 24px; box-shadow: var(--shadow), var(--sheen); }
 dialog img { display: block; width: 100%; border-radius: 14px; }
 dialog form { position: sticky; top: 0; text-align: right; margin-bottom: 10px; }
 dialog::backdrop { background: var(--backdrop); }
@@ -236,6 +234,27 @@ dialog::backdrop { background: var(--backdrop); }
   .result-table th, .result-table td { padding: 8px 3px; }
   .result-table th { letter-spacing: 0; overflow-wrap: anywhere; }
   .result-table td:nth-child(2) { min-width: 112px; }
+  .field-proof {
+    display: block;
+    position: sticky;
+    z-index: 2;
+    top: 68px;
+    height: clamp(76px, 12svh, 108px);
+    margin-top: 16px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--surface-2);
+    box-shadow: 0 0 0 4px var(--card), var(--shadow);
+  }
+  .field-proof-track {
+    position: absolute;
+    top: 50%;
+    width: 100%;
+    transition: transform 180ms cubic-bezier(.2,.7,.25,1);
+  }
+  .field-proof-track img { display: block; width: 100%; height: auto; }
+  .field-proof .scan-highlight { border-width: 2px; transition-duration: 180ms; transition-timing-function: cubic-bezier(.2,.7,.25,1); }
+  .result-table input, .result-table select { font-size: 16px; min-height: 44px; scroll-margin-top: 186px; }
   .result-table select { padding: 0 3px; }
   .footer { flex-wrap: wrap; gap: 12px; }
   .button { font-size: 12px; }
@@ -248,6 +267,32 @@ dialog::backdrop { background: var(--backdrop); }
   .studio.has-rows { grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); padding-inline: 16px; }
   .has-rows .panel { padding: 14px; }
 }
+@media (max-width: 520px) {
+  .result-table, .result-table tbody { display: block; }
+  .result-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .result-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 6px;
+    border-radius: 12px;
+  }
+  .result-table tr.is-active { background: var(--active-bg); }
+  .result-table tr.is-active td { background: none; }
+  .result-table td, .result-table td:first-child, .result-table td:nth-child(2) {
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .result-table td:first-child { font-size: 14px; }
+  .result-table td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .result-table td:nth-child(3) { font-variant-numeric: tabular-nums; color: var(--muted); }
+  .result-table td:last-child:empty { display: none; }
+  .result-table td:last-child span { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #ffcc00; color: #151515; font-weight: 700; }
+  .result-table input, .result-table select { padding-inline: 12px; }
+}
 @media (max-width: 440px) {
   .topbar { gap: 6px; padding-inline: 10px; }
   .topbar__right { gap: 6px; }
@@ -256,15 +301,8 @@ dialog::backdrop { background: var(--backdrop); }
   .home-link, .source { font-size: 12px; padding-inline: 2px; }
   .language-toggle { min-width: 44px; padding: 0 8px; }
 }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .topbar {
-    background: var(--topbar-solid);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .button, .language-toggle, .preset-chip, .mini-btn, .remove-button, .home-link, .source, .dropzone, .scan-highlight { transition: none; }
+  .button, .language-toggle, .preset-chip, .mini-btn, .remove-button, .home-link, .source, .dropzone, .scan-highlight, .field-proof .scan-highlight, .field-proof-track { transition: none; }
   .button:active, .language-toggle:active, .preset-chip:active, .mini-btn:active, .remove-button:active { transform: none; }
 }
