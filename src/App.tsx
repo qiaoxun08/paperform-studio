@@ -493,17 +493,33 @@ export function App() {
   }
 
   const currentPreset = getPreset(presetId);
-  const isLocalBundle =
-    (location.hostname === '127.0.0.1' && location.port === '4191') ||
-    (location.hostname === 'localhost' && location.port === '4191');
-  const homeHref = isLocalBundle ? 'http://127.0.0.1:3010/' : 'https://xunqiao.xyz/';
+  const [homeNav] = useState(() => {
+    const isLocalBundle =
+      (location.hostname === '127.0.0.1' || location.hostname === 'localhost') &&
+      location.port === '4191';
+    const homeBase = isLocalBundle ? 'http://127.0.0.1:3010' : 'https://xunqiao.xyz';
+    const fromParam = new URLSearchParams(location.search).get('from');
+    return {
+      homeHref: `${homeBase}${fromParam === 'projects' ? '/projects' : '/'}`,
+      cameFromXunqiao: fromParam === 'home' || fromParam === 'projects',
+      entryHistoryLength: window.history.length,
+    };
+  });
+
+  function handleHomeClick(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    if (homeNav.cameFromXunqiao && window.history.length === homeNav.entryHistoryLength && window.history.length > 1) {
+      event.preventDefault();
+      window.history.back();
+    }
+  }
 
   return (
     <div className="app">
       <header className="topbar">
         <a className="wordmark" href="#top"><span className="wordmark__mark">PF</span><span>paperform studio</span></a>
         <div className="topbar__right">
-          <a className="home-link" href={homeHref}>{t.home}</a>
+          <a className="home-link" href={homeNav.homeHref} onClick={handleHomeClick}>{t.home}</a>
           <a className="source" href="https://github.com/qiaoxun08/paperform-studio">GitHub ↗</a>
           <button className="language-toggle" type="button" onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')}>{t.language}</button>
           <span className="status-pill" role="status">{busy ? t.recognizing : rows.length ? `${t.count} · ${rows.length}` : t.privacy}</span>
