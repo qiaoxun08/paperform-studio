@@ -93,3 +93,17 @@ it('keeps source images out of exported JSON', async () => {
   expect(multiPayload.results[0]).not.toHaveProperty('sourceImages');
   expect(JSON.stringify(multiPayload)).not.toContain('data:image/');
 });
+
+it('returns an edited row to its original batch position', () => {
+  const make = (id: string) => {
+    const result = manualRecord(defaultSchema);
+    result.values.respondent_code = id;
+    return createBatchEntry(result, []);
+  };
+  const [a, b, c, unsaved] = [make('a'), make('b'), make('c'), make('unsaved')];
+  const edited = editSavedEntry([a, b, c], unsaved, 1);
+  expect(edited.saved.map((entry) => entry.result.values.respondent_code)).toEqual(['a', 'c', 'unsaved']);
+  const saved = saveActiveEntry(edited.saved, edited.activeEntry);
+  expect(saved.saved.map((entry) => entry.result.values.respondent_code)).toEqual(['a', 'b', 'c', 'unsaved']);
+  expect(saved.saved[1].returnIndex).toBeUndefined();
+});

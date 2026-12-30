@@ -153,25 +153,78 @@ const copy = {
 
 function DownloadButton({ label, makeFile, filename }: { label: string; makeFile: () => Blob | Promise<Blob>; filename: string }) {
   const [failed, setFailed] = useState(false);
+  const [downloadError, setDownloadError] = useState('');
   return (
+    <>
     <button
       className="button button--light"
       type="button"
       onClick={async () => {
         try {
           setFailed(false);
+          setDownloadError('');
           const file = await makeFile();
           const anchor = document.createElement('a');
           anchor.href = URL.createObjectURL(file);
           anchor.download = filename;
           anchor.click();
           setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
-        } catch {
+        } catch (caught) {
           setFailed(true);
+          setDownloadError(caught instanceof Error ? caught.message : String(caught));
         }
       }}
     >{failed ? (document.documentElement.lang === 'en' ? 'Retry ' : '重试') : ''}{label}</button>
+    <span className="download-error" role="alert">{downloadError}</span>
+    </>
   );
+}
+
+const IMAGE_LIMITS = {
+  maxFiles: 20,
+  maxFileBytes: 15 * 1024 * 1024,
+  maxTotalBytes: 50 * 1024 * 1024,
+  maxPixels: 40_000_000,
+  maxDimension: 2_000,
+};
+
+function readDataUrl(file: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('Could not read the selected image.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function prepareImageFile(file: File): Promise<string> {
+  if (!file.type.startsWith('image/')) throw new Error('Please select image files.');
+  if (file.size > IMAGE_LIMITS.maxFileBytes) throw new Error('Each image must be 15 MB or smaller.');
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const element = new Image();
+      element.onload = () => resolve(element);
+      element.onerror = () => reject(new Error('The selected image could not be decoded.'));
+      element.src = objectUrl;
+    });
+    const width = image.naturalWidth;
+    const height = image.naturalHeight;
+    if (!width || !height || width * height > IMAGE_LIMITS.maxPixels || width > 10_000 || height > 10_000) {
+      throw new Error('Image dimensions are too large.');
+    }
+    const scale = Math.min(1, IMAGE_LIMITS.maxDimension / Math.max(width, height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((value) => value ? resolve(value) : reject(new Error('Could not compress the selected image.')), 'image/jpeg', 0.82);
+    });
+    return readDataUrl(blob);
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }
 
 function FieldRow({ field, onChange, onRemove, t }: {
@@ -333,13 +386,10 @@ export function App() {
     if (!files?.length) return;
     const selected = Array.from(files);
     void run(async () => {
-      const pages = await Promise.all(selected.map(file => new Promise<string>((resolve, reject) => {
-        if (!file.type.startsWith('image/')) return reject(new Error('Please select image files.'));
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(new Error('Could not read the selected image.'));
-        reader.readAsDataURL(file);
-      })));
+      if (stagedImages.length + selected.length > IMAGE_LIMITS.maxFiles) throw new Error('Select at most 20 images at a time.');
+      if (selected.reduce((sum, file) => sum + file.size, 0) > IMAGE_LIMITS.maxTotalBytes) throw new Error('The selected images exceed the 50 MB batch limit.');
+      const pages: string[] = [];
+      for (const file of selected) pages.push(await prepareImageFile(file));
       setStagedImages(current => [...current, ...pages]);
     });
   }

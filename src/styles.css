@@ -90,6 +90,7 @@ a { color: inherit; text-decoration: none; }
 .button--dark { color: var(--card); background: var(--ink); }
 .button--light { color: var(--ink); background: var(--btn-secondary-bg); box-shadow: var(--sheen); }
 .button--quiet { color: var(--ink); background: var(--btn-secondary-bg); opacity: .9; }
+.download-error { display: block; min-height: 1.2em; color: var(--danger, #b42318); font-size: 12px; margin-top: 4px; }
 .button:disabled { cursor: default; opacity: .45; transform: none; }
 .hero-art { min-height: 360px; display: grid; place-items: center; }
 .hero-art__sheet {

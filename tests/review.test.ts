@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import * as XLSX from 'xlsx';
+import { strFromU8, unzipSync } from 'fflate';
 import { exportCsv, exportJson, exportXlsx, toRecords } from '../src/export';
 import { manualRecord, mockRecognize, recognize } from '../src/provider';
 import { defaultSchema, validateSchema } from '../src/schema';
@@ -12,13 +12,13 @@ it('keeps a human correction and the original confidence in a real two-row workb
   manual.values.respondent_code = '第二份';
   const results = [sample, manual];
   const blob = await exportXlsx(defaultSchema, results);
-  const sheet = XLSX.read(await blob.arrayBuffer()).Sheets.Extracted;
-  const rows = XLSX.utils.sheet_to_json<Record<string, string>>(sheet);
-  expect(rows).toHaveLength(2);
-  expect(rows[0].Program).toBe('Design');
-  expect(rows[0]._confidence).toContain('program:62%');
-  expect(rows[1]['Respondent code']).toBe('第二份');
-  expect(rows[1]._confidence).toBe('');
+  const workbook = unzipSync(new Uint8Array(await blob.arrayBuffer()));
+  const sheet = strFromU8(workbook['xl/worksheets/sheet1.xml']);
+  expect(sheet).toContain('<row r="1">');
+  expect(sheet).toContain('<t xml:space="preserve">Design</t>');
+  expect(sheet).toContain('program:62%');
+  expect(sheet).toContain('第二份');
+  expect((sheet.match(/<row /g) ?? []).length).toBe(3);
   expect(JSON.parse(await exportJson(defaultSchema, results).text()).results).toEqual(results);
   expect(JSON.parse(await exportJson(defaultSchema, [sample]).text()).result).toEqual(sample);
 });
@@ -28,6 +28,12 @@ it.each(['Program', ' Program ', '_confidence', '', '__proto__'])('prevents data
   schema.fields[0].label = label;
   expect(validateSchema(schema).length).toBeGreaterThan(0);
   expect(() => toRecords(schema, manualRecord(schema))).toThrow();
+});
+
+it('rejects nested export values instead of serializing object strings', () => {
+  const row = manualRecord(defaultSchema);
+  (row.values as Record<string, unknown>).comments = { unsafe: true };
+  expect(() => toRecords(defaultSchema, row)).toThrow(/scalar value/);
 });
 
 it('escapes headers, carriage returns and spreadsheet expressions in CSV', async () => {

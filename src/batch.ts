@@ -3,6 +3,7 @@ import type { RecognitionResult } from './types';
 export interface BatchEntry {
   result: RecognitionResult;
   sourceImages: string[];
+  returnIndex?: number;
 }
 
 export interface BatchState {
@@ -21,10 +22,11 @@ export function saveActiveEntry(saved: BatchEntry[], activeEntry: BatchEntry | n
   if (!activeEntry) {
     return { saved, activeEntry: null };
   }
-  return {
-    saved: [...saved, activeEntry],
-    activeEntry: null,
-  };
+  const { returnIndex, ...entry } = activeEntry;
+  const next = [...saved];
+  if (returnIndex === undefined) next.push(entry);
+  else next.splice(Math.max(0, Math.min(returnIndex, next.length)), 0, entry);
+  return { saved: next, activeEntry: null };
 }
 
 export function editSavedEntry(
@@ -37,9 +39,11 @@ export function editSavedEntry(
     return { saved, activeEntry };
   }
   const remaining = saved.filter((_, i) => i !== index);
+  const reordered = [...remaining];
+  if (activeEntry) reordered.push(activeEntry);
   return {
-    saved: activeEntry ? [...remaining, activeEntry] : remaining,
-    activeEntry: target,
+    saved: reordered,
+    activeEntry: { ...target, returnIndex: index },
   };
 }
 

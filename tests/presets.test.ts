@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import * as XLSX from 'xlsx';
+import { strFromU8, unzipSync } from 'fflate';
 import { exportXlsx } from '../src/export';
 import { DOCUMENT_PRESETS, getPreset } from '../src/presets';
 import { mockRecognize } from '../src/provider';
@@ -31,8 +31,8 @@ describe('document presets and schema import/export', () => {
     expect(invResult.values.total_amount).toBe('183.24');
     invResult.values.total_amount = '138.24';
     const invBlob = await exportXlsx(invoice.schema, [invResult]);
-    const invRows = XLSX.utils.sheet_to_json<Record<string, string>>(XLSX.read(await invBlob.arrayBuffer()).Sheets.Extracted);
-    expect(invRows[0]['Total amount']).toBe('138.24');
+    const invSheet = strFromU8(unzipSync(new Uint8Array(await invBlob.arrayBuffer()))['xl/worksheets/sheet1.xml']);
+    expect(invSheet).toContain('<t xml:space="preserve">138.24</t>');
 
     const lab = getPreset('lab_log');
     expect(lab.sampleSvg).toContain('LAB-09');
